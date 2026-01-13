@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+  <head>
+    <h1 class="main_text" style="text-align: center">
+      <span> Maria Baranova </span>
+    </h1>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Галерея</title>
+    <link rel="stylesheet" href="style\style.css" />
+  </head>
+
+  <body>
+    <nav class="nav-links">
+      <a href="About Me.html" class="nav-link">Мария</a>
+      <a href="Gallery.html" class="nav-link">Картины</a>
+      <a href="Contacts.html" class="nav-link">Написать</a>
+    </nav>
+
+    <div class="filters-container">
+      <div class="filter-group">
+        <label for="genre-filter">Жанр:</label>
+        <select id="genre-filter" class="filter-select">
+          <option value="">Все Жанры</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="year-filter">Год:</label>
+        <select id="year-filter" class="filter-select">
+          <option value="">Все годы</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="technique-filter">Техника:</label>
+        <select id="technique-filter" class="filter-select">
+          <option value="">Все техники</option>
+        </select>
+      </div>
+      <button class="clear-filters" onclick="clearFilters()">
+        Сбросить фильтры
+      </button>
+    </div>
+
+    <div class="gallery" id="gallery-container">
+      <!-- Paintings will be loaded here dynamically -->
+    </div>
+
+    <script src="paintings-data.js"></script>
+    <script>
+      console.log(
+        "paintingsData loaded:",
+        paintingsData ? paintingsData.length : "Not found"
+      );
+
+      let allPaintings = paintingsData || [];
+      // Сортировка по году (новые первыми), затем по id
+      // Сортируем: сначала id=66 (волк), потом — остальные по году (новые выше), затем по id
+      allPaintings.sort((a, b) => {
+        if (a.id === 66) return -1; // волк — в начало
+        if (b.id === 66) return 1; // волк — в начало
+        // остальные — как раньше: по году (новые выше), затем по id
+        if (b.year !== a.year) return b.year - a.year;
+        return b.id - a.id;
+      });
+
+      let filteredPaintings = [...allPaintings];
+
+      // Функция для получения уникальных значений фильтров
+      function getGenres() {
+        return [...new Set(allPaintings.map((p) => p.genre))].sort();
+      }
+      function getYears() {
+        return [...new Set(allPaintings.map((p) => p.year))].sort(
+          (a, b) => b - a
+        );
+      }
+      function getTechniques() {
+        return [...new Set(allPaintings.map((p) => p.technique))].sort();
+      }
+
+      // Заполнение фильтров
+      function populateFilters() {
+        const genreSelect = document.getElementById("genre-filter");
+        getGenres().forEach((genre) => {
+          const opt = document.createElement("option");
+          opt.value = genre;
+          opt.textContent = genre;
+          genreSelect.appendChild(opt);
+        });
+
+        const yearSelect = document.getElementById("year-filter");
+        getYears().forEach((year) => {
+          const opt = document.createElement("option");
+          opt.value = year;
+          opt.textContent = year;
+          yearSelect.appendChild(opt);
+        });
+
+        const techniqueSelect = document.getElementById("technique-filter");
+        getTechniques().forEach((tech) => {
+          const opt = document.createElement("option");
+          opt.value = tech;
+          opt.textContent = tech;
+          techniqueSelect.appendChild(opt);
+        });
+      }
+
+      // Фильтрация картин
+      function filterPaintings() {
+        const genreFilter = document.getElementById("genre-filter").value;
+        const yearFilter = document.getElementById("year-filter").value;
+        const techniqueFilter =
+          document.getElementById("technique-filter").value;
+
+        filteredPaintings = allPaintings
+          .filter((p) => {
+            return (
+              (!genreFilter || p.genre.includes(genreFilter)) &&
+              (!yearFilter || p.year == yearFilter) &&
+              (!techniqueFilter || p.technique === techniqueFilter)
+            );
+          })
+          .sort((a, b) => b.year - a.year || b.id - a.id);
+
+        renderGallery();
+      }
+
+      // Очистка фильтров
+      function clearFilters() {
+        document.getElementById("genre-filter").value = "";
+        document.getElementById("year-filter").value = "";
+        document.getElementById("technique-filter").value = "";
+        filteredPaintings = [...allPaintings];
+        filteredPaintings.sort((a, b) => {
+          if (b.year !== a.year) return b.year - a.year;
+          return b.id - a.id;
+        });
+        renderGallery();
+      }
+
+      // Рендеринг галереи
+      function renderGallery() {
+        const gallery = document.getElementById("gallery-container");
+        gallery.innerHTML = "";
+
+        filteredPaintings.forEach((painting) => {
+          const pin = document.createElement("div");
+          pin.className = "pin";
+
+          // Создаём элемент (изначально img или video)
+          let mediaElement;
+
+          // Проверяем, является ли это "картиной волка" — здесь предполагаем, что её id = 1
+          // ЗАМЕНИТЕ УСЛОВИЕ НА ТО, ЧТО ПОДХОДИТ ВАМ: например, painting.title === "Волк" или painting.src.includes("wolf")
+          if (painting.id === 66) {
+            // ⚠️ Замените на актуальное условие!
+            mediaElement = document.createElement("video");
+            mediaElement.className = "m-p-g";
+            mediaElement.src = "videos/волк.mp4"; // 🎬 Ваше видео
+            mediaElement.muted = true; // Без звука
+            mediaElement.autoplay = true; // Автозапуск
+            mediaElement.loop = false; // Не зацикливать
+            mediaElement.playsInline = true; // Для мобильных
+
+            // После окончания видео — заменяем на изображение
+            mediaElement.addEventListener("ended", function () {
+              const img = document.createElement("img");
+              img.className = "m-p-g";
+              img.src = painting.src;
+              img.alt = painting.title;
+              img.onclick = () =>
+                (window.location.href = `view.html?id=${painting.id}`);
+
+              // Заменяем video на img
+              pin.replaceChild(img, mediaElement);
+            });
+
+            // Также добавляем обработчик клика на video (если пользователь кликнет во время воспроизведения)
+            mediaElement.onclick = () => {
+              window.location.href = `view.html?id=${painting.id}`;
+            };
+          } else {
+            // Обычная картина — просто img
+            mediaElement = document.createElement("img");
+            mediaElement.className = "m-p-g";
+            mediaElement.src = painting.src;
+            mediaElement.alt = painting.title;
+            mediaElement.onclick = () => {
+              window.location.href = `view.html?id=${painting.id}`;
+            };
+          }
+
+          pin.appendChild(mediaElement);
+          gallery.appendChild(pin);
+        });
+      }
+
+      // Инициализация
+      document.addEventListener("DOMContentLoaded", () => {
+        populateFilters();
+        console.log("Filtered paintings:", filteredPaintings.length);
+        renderGallery();
+
+        document
+          .getElementById("genre-filter")
+          .addEventListener("change", filterPaintings);
+        document
+          .getElementById("year-filter")
+          .addEventListener("change", filterPaintings);
+        document
+          .getElementById("technique-filter")
+          .addEventListener("change", filterPaintings);
+      });
+    </script>
+  </body>
+</html>

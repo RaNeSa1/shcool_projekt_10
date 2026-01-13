@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painting - Maria Baranova</title>
+    <link
+      rel="stylesheet"
+      href="style\style.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <button class="buttons" onclick="window.location.href='About Me.html';">
+        <span><b>Мария</b></span>
+      </button>
+      <button class="buttons" onclick="window.location.href='Gallery.html';">
+        <span><b>Картины</b></span>
+      </button>
+      <button class="buttons">
+        <span><b>Написать</b></span>
+      </button>
+    </div>
+
+    <div class="painting-page">
+      <button
+        class="back-button"
+        onclick="window.location.href='Gallery.html';"
+      >
+        ← Обратно в Галерею
+      </button>
+
+      <div class="painting-content">
+        <div class="painting-image-section">
+          <div class="image-zoom-container" id="zoom-container">
+            <img id="painting-image" src="" alt="Artwork" />
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn()">+</button>
+              <button class="zoom-btn" onclick="zoomOut()">−</button>
+              <button class="zoom-btn" onclick="resetZoom()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="painting-info-section">
+          <h1 id="painting-title" class="painting-title"></h1>
+
+          <div class="painting-details">
+            <div class="detail-row">
+              <span class="detail-label">Год создания:</span>
+              <span id="painting-year" class="detail-value"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Размеры:</span>
+              <span id="painting-dimensions" class="detail-value"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Техника:</span>
+              <span id="painting-technique" class="detail-value"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Материалы:</span>
+              <span id="painting-materials" class="detail-value"></span>
+            </div>
+          </div>
+
+          
+          <div class="painting-history">
+            <h2>Описание:</h2>
+            <p id="painting-history-text"></p>
+          </div>
+
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="paintings-data.js"></script>
+    <script>
+      let currentZoom = 1;
+      const maxZoom = 3;
+      const minZoom = 0.5;
+      const zoomStep = 0.25;
+
+      // Generate paintings data (same as in Home.html)
+      
+
+      function getPaintingById(id) {
+        const found = paintingsData.find(p => p.id === parseInt(id));
+        if (!found) {
+          console.warn("Painting not found:", id);
+          window.location.href = "Gallery.html";
+        }
+        return found;
+      }
+
+      function loadPainting() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paintingId = parseInt(urlParams.get("id"));
+
+        if (!paintingId) {
+          console.error("No painting ID provided");
+          window.location.href = "Gallery.html";
+          return;
+        }
+
+        const painting = paintingsData.find(p => p.id === paintingId);
+        if (!painting) {
+          console.error("Painting not found:", paintingId);
+          window.location.href = "Gallery.html";
+          return;
+        }
+
+        // Заполняем поля
+        document.getElementById("painting-image").src = painting.src;
+        document.getElementById("painting-title").textContent = painting.title;
+        document.getElementById("painting-year").textContent = painting.year;
+        document.getElementById("painting-dimensions").textContent = painting.dimensions;
+        document.getElementById("painting-technique").textContent = painting.technique;
+        document.getElementById("painting-materials").textContent = painting.materials;
+        document.getElementById("painting-history-text").textContent = painting.history || "Описание отсутствует";
+      }
+
+      function zoomIn() {
+        if (currentZoom < maxZoom) {
+          currentZoom = Math.min(currentZoom + zoomStep, maxZoom);
+          applyZoom();
+        }
+      }
+
+      function zoomOut() {
+        if (currentZoom > minZoom) {
+          currentZoom = Math.max(currentZoom - zoomStep, minZoom);
+          applyZoom();
+        }
+      }
+
+      function resetZoom() {
+        currentZoom = 1;
+        applyZoom();
+      }
+
+      function applyZoom() {
+        const img = document.getElementById("painting-image");
+        img.style.transform = `scale(${currentZoom})`;
+      }
+
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", loadPainting);
+    </script>
+  </body>
+</html>
